@@ -1,0 +1,90 @@
+{% extends "base.html" %}
+{% block title %}My Applications — Scholarly{% endblock %}
+
+{% block content %}
+<div class="dashboard-header mb-4 animate-fadeInUp" style="animation-delay: 0.1s;">
+    <h2 class="dashboard-title">
+        <i class="fas fa-file-signature text-primary me-2"></i> My Applications
+    </h2>
+    <p class="text-muted">Submit requests to the school administration and track their status.</p>
+</div>
+
+<div class="row">
+    <!-- Submit Application Form -->
+    <div class="col-lg-4 mb-4 animate-fadeInUp" style="animation-delay: 0.2s;">
+        <div class="card h-100">
+            <div class="card-header">
+                <i class="fas fa-plus-circle me-2"></i>New Application
+            </div>
+            <div class="card-body">
+                <form method="POST" action="{{ url_for('parent_applications') }}">
+                    <div class="mb-3">
+                        <label for="title" class="form-label">Title / Subject</label>
+                        <input type="text" class="form-control" id="title" name="title" placeholder="e.g. Leave Application for 3 days" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="body" class="form-label">Application Body</label>
+                        <textarea class="form-control" id="body" name="body" rows="6" placeholder="Provide the details of your request here..." required></textarea>
+                    </div>
+                    <button type="submit" class="btn btn-primary w-100">
+                        <i class="fas fa-paper-plane me-2"></i>Submit Application
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Application History -->
+    <div class="col-lg-8 mb-4 animate-fadeInUp" style="animation-delay: 0.3s;">
+        <div class="card h-100">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <span><i class="fas fa-history me-2"></i>Submission History</span>
+                <span class="badge bg-light text-dark rounded-pill">{{ applications|length }} Total</span>
+            </div>
+            <div class="card-body p-0">
+                {% if applications %}
+                    <div class="list-group list-group-flush">
+                        {% for app in applications %}
+                            <div class="list-group-item p-4">
+                                <div class="d-flex justify-content-between align-items-start mb-2">
+                                    <h5 class="mb-0 fw-bold">{{ app.title }}</h5>
+                                    {% if app.status == 'Pending' %}
+                                        <span class="badge bg-warning text-dark"><i class="fas fa-clock me-1"></i>Pending</span>
+                                    {% elif app.status == 'Approved' %}
+                                        <span class="badge bg-success"><i class="fas fa-check-circle me-1"></i>Approved</span>
+                                    {% else %}
+                                        <span class="badge bg-danger"><i class="fas fa-times-circle me-1"></i>Rejected</span>
+                                    {% endif %}
+                                </div>
+                                <p class="text-muted small mb-3">
+                                    <i class="fas fa-calendar-alt me-1"></i>Submitted on {{ app.date_submitted.strftime('%B %d, %Y at %I:%M %p') }}
+                                </p>
+                                <div class="bg-light p-3 rounded mb-3 border">
+                                    {{ app.body|replace('\n', '<br>')|safe }}
+                                </div>
+                                
+                                {% if app.status != 'Pending' %}
+                                    <div class="mt-3 p-3 rounded {% if app.status == 'Approved' %}bg-success text-white{% else %}bg-danger text-white{% endif %}" style="opacity: 0.9;">
+                                        <div class="fw-bold mb-1">
+                                            <i class="fas fa-info-circle me-1"></i>Admin Response ({{ app.date_reviewed.strftime('%B %d, %Y') }})
+                                        </div>
+                                        <p class="mb-0">
+                                            {{ app.admin_notes if app.admin_notes else "No additional notes provided." }}
+                                        </p>
+                                    </div>
+                                {% endif %}
+                            </div>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    <div class="p-5 text-center text-muted">
+                        <i class="fas fa-folder-open mb-3" style="font-size: 3rem; opacity: 0.5;"></i>
+                        <h5>No Applications Yet</h5>
+                        <p>When you submit an application, it will appear here along with its status.</p>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

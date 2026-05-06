@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Scholarly — Dashboard</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet" />
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#ffffff;--surface:#f4f4f4;
+  --primary:#1b2e4b;--primary-pressed:#152440;--primary-shadow:#0f1a2e;
+  --text:#3c3c3c;--text-light:#afafaf;--border:#e5e5e5;
+  --input-border:#e0e0e0;--input-focus:#1b2e4b;
+  --badge-admin:#1b2e4b;--badge-user:#6b7280;
+  --danger:#ff4b4b;--danger-bg:#fff0f0;--danger-shadow:#cc3030;
+  --success:#58cc02;--success-bg:#e6f9d4;
+}
+[data-theme="dark"]{
+  --bg:#131417;--surface:#1e1f25;
+  --primary:#4a7dff;--primary-pressed:#3a6ae6;--primary-shadow:#2e5bbf;
+  --text:#e5e5e5;--text-light:#777777;--border:#2a2b31;
+  --input-border:#2a2b31;--input-focus:#4a7dff;
+  --badge-admin:#4a7dff;--badge-user:#6b7280;
+  --danger:#ff4b4b;--danger-bg:#2a1a1a;--danger-shadow:#cc3030;
+  --success:#58cc02;--success-bg:#1a2a12;
+}
+body{font-family:'Nunito',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;transition:background-color .25s,color .25s}
+/* Topbar */
+.topbar{display:flex;align-items:center;justify-content:space-between;padding:1rem 1.5rem;border-bottom:2.5px solid var(--border);animation:fadeSlideUp .35s ease both}
+.topbar-brand{display:flex;align-items:center;gap:.6rem;text-decoration:none;color:var(--text)}
+.topbar-icon{width:36px;height:36px;background:var(--primary);border-radius:8px;display:flex;align-items:center;justify-content:center;transition:background-color .25s}
+.topbar-icon svg{width:18px;height:18px;fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.topbar-title{font-size:1.1rem;font-weight:800}
+.topbar-actions{display:flex;align-items:center;gap:.75rem}
+/* Theme toggle */
+.theme-toggle{width:48px;height:28px;background:var(--border);border:none;border-radius:14px;cursor:pointer;position:relative;transition:background-color .2s}
+.theme-toggle::after{content:'';position:absolute;top:3px;left:3px;width:22px;height:22px;background:#fff;border-radius:50%;transition:transform .2s;box-shadow:0 1px 3px rgba(0,0,0,.15)}
+[data-theme="dark"] .theme-toggle{background:var(--primary)}
+[data-theme="dark"] .theme-toggle::after{transform:translateX(20px)}
+.theme-label{font-size:.85rem;font-weight:700;color:var(--text-light);user-select:none}
+/* Msgs */
+.error-msg{background:var(--danger-bg);color:var(--danger);font-size:.9rem;font-weight:700;padding:.7rem 1rem;border-radius:14px;border:2.5px solid rgba(255,75,75,.2);margin-bottom:1rem;text-align:center;animation:shakeIn .4s cubic-bezier(.34,1.56,.64,1)}
+.success-msg{background:var(--success-bg);color:#2d8a00;font-size:.9rem;font-weight:700;padding:.7rem 1rem;border-radius:14px;border:2.5px solid rgba(88,204,2,.3);margin-bottom:1rem;text-align:center;animation:bounceIn .4s cubic-bezier(.34,1.56,.64,1)}
+[data-theme="dark"] .success-msg{color:var(--success)}
+.hidden{display:none!important}
+/* Main */
+.main{max-width:600px;margin:2rem auto;padding:0 1.5rem}
+.greeting{font-size:1.5rem;font-weight:800;margin-bottom:1.5rem;animation:fadeSlideUp .4s cubic-bezier(.34,1.56,.64,1) both}
+/* Profile card */
+.profile-card{background:var(--surface);border:2.5px solid var(--border);border-radius:16px;padding:1.5rem;margin-bottom:1rem;animation:fadeSlideUp .5s cubic-bezier(.34,1.56,.64,1) .08s both}
+.profile-header{display:flex;align-items:center;gap:1rem;margin-bottom:1.25rem}
+.avatar{width:56px;height:56px;background:var(--primary);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:1.4rem;font-weight:800;color:#fff;border-bottom:4px solid var(--primary-shadow);flex-shrink:0;transition:background-color .25s,transform .3s;animation:bounceIn .5s cubic-bezier(.34,1.56,.64,1) .15s both;cursor:default}
+.avatar:hover{animation:wiggle .5s ease}
+.profile-name{font-size:1.15rem;font-weight:800}
+.profile-role{display:inline-block;margin-top:.25rem;padding:.2rem .6rem;border-radius:8px;font-size:.7rem;font-weight:800;text-transform:uppercase;letter-spacing:.8px;color:#fff;background:var(--badge-admin)}
+.profile-role.user{background:var(--badge-user)}
+.profile-details{display:flex;flex-direction:column;gap:.65rem}
+.detail-row{display:flex;justify-content:space-between;align-items:center;padding:.5rem 0;border-bottom:2px solid var(--border)}
+.detail-row:last-child{border-bottom:none}
+.detail-label{font-size:.8rem;font-weight:700;color:var(--text-light);text-transform:uppercase;letter-spacing:.5px}
+.detail-value{font-size:.9rem;font-weight:800}
+.status-active{color:var(--success)}
+.status-inactive{color:var(--danger)}
+/* Bio editor */
+.profile-editor{margin-top:1rem;border-top:2px solid var(--border);padding-top:1rem}
+.profile-editor-label{display:block;font-size:.8rem;font-weight:800;text-transform:uppercase;letter-spacing:.5px;margin-bottom:.45rem;color:var(--text-light)}
+.profile-editor-input{width:100%;resize:vertical;min-height:88px;padding:.75rem .9rem;background:var(--bg);border:2.5px solid var(--input-border);border-radius:12px;color:var(--text);font-size:.95rem;font-family:inherit;font-weight:700;outline:none;transition:border-color .15s,box-shadow .2s,background-color .25s,color .25s}
+.profile-editor-input::placeholder{color:var(--text-light);font-weight:600}
+.profile-editor-input:focus{border-color:var(--input-focus);box-shadow:0 0 0 3px rgba(74,125,255,.15)}
+.profile-editor-actions{display:flex;gap:.6rem;margin-top:.7rem}
+.profile-editor-count{margin-top:.45rem;font-size:.75rem;color:var(--text-light);text-align:right;font-weight:700}
+/* Buttons */
+.btn-row{display:flex;flex-wrap:wrap;gap:.75rem;margin-top:1.25rem;animation:fadeSlideUp .4s cubic-bezier(.34,1.56,.64,1) .15s both}
+.btn{flex:1;padding:.75rem;font-family:inherit;font-size:.85rem;font-weight:800;text-transform:uppercase;letter-spacing:.5px;border:none;border-radius:14px;cursor:pointer;transition:background-color .1s,transform .15s,border-bottom-width .08s;user-select:none;text-align:center;text-decoration:none;display:inline-flex;align-items:center;justify-content:center}
+.btn:hover{transform:scale(1.03)}
+.btn:active{transform:scale(.96)}
+.btn-primary{background:var(--primary);color:#fff;border-bottom:4px solid var(--primary-shadow)}
+.btn-primary:hover{background:var(--primary-pressed)}
+.btn-primary:active{border-bottom-width:2px;margin-top:2px}
+.btn-primary:disabled{opacity:.5;cursor:not-allowed;transform:none}
+.btn-secondary{background:var(--surface);color:var(--text);border:2px solid var(--border)}
+.btn-secondary:hover{border-color:var(--primary)}
+.btn-secondary:disabled{opacity:.5;cursor:not-allowed;transform:none}
+.btn-danger{background:var(--danger);color:#fff;border-bottom:4px solid var(--danger-shadow)}
+.btn-danger:hover{background:#e53e3e}
+.btn-danger:active{border-bottom-width:2px;margin-top:2px}
+/* editor action btns — don't stretch */
+.profile-editor-actions .btn{flex:unset;padding:.75rem 1.2rem}
+/* Loading */
+.loading{text-align:center;padding:4rem 0;font-size:1rem;font-weight:700;color:var(--text-light);animation:fadeSlideUp .4s ease both}
+.spinner{display:inline-block;width:24px;height:24px;border:3px solid var(--border);border-top-color:var(--primary);border-radius:50%;animation:spin .6s linear infinite;margin-bottom:.75rem}
+/* Keyframes */
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes fadeSlideUp{0%{opacity:0;transform:translateY(20px)}100%{opacity:1;transform:translateY(0)}}
+@keyframes bounceIn{0%{opacity:0;transform:scale(.3)}50%{transform:scale(1.08)}70%{transform:scale(.95)}100%{opacity:1;transform:scale(1)}}
+@keyframes shakeIn{0%{opacity:0;transform:translateX(-12px)}25%{transform:translateX(8px)}50%{transform:translateX(-4px)}75%{transform:translateX(2px)}100%{opacity:1;transform:translateX(0)}}
+@keyframes wiggle{0%,100%{transform:rotate(0)}15%{transform:rotate(-12deg)}30%{transform:rotate(10deg)}45%{transform:rotate(-8deg)}60%{transform:rotate(5deg)}75%{transform:rotate(-2deg)}}
+</style>
+</head>
+<body>
+
+<nav class="topbar">
+  <a href="#" class="topbar-brand">
+    <div class="topbar-icon">
+      <svg viewBox="0 0 24 24"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
+    </div>
+    <span class="topbar-title">Scholarly</span>
+  </a>
+  <div class="topbar-actions">
+    <span class="theme-label" id="themeLabel">Dark</span>
+    <button class="theme-toggle" id="themeToggle" aria-label="Toggle theme"></button>
+  </div>
+</nav>
+
+<main class="main">
+  <h1 class="greeting" id="greeting"></h1>
+
+  <div class="error-msg hidden" id="errorMsg"></div>
+  <div class="success-msg hidden" id="successMsg"></div>
+
+  <div class="profile-card">
+    <div class="profile-header">
+      <div class="avatar" id="avatar"></div>
+      <div>
+        <div class="profile-name" id="profileName"></div>
+        <span class="profile-role" id="profileRole"></span>
+      </div>
+    </div>
+
+    <div class="profile-details" id="profileDetails"></div>
+
+    <div class="profile-editor">
+      <label class="profile-editor-label" for="profile-bio">Bio</label>
+      <textarea id="profile-bio" class="profile-editor-input" rows="4" maxlength="1200" placeholder="Write something about yourself"></textarea>
+      <div class="profile-editor-actions">
+        <button class="btn btn-primary" id="saveBioBtn" disabled>Save Bio</button>
+        <button class="btn btn-secondary" id="resetBioBtn" disabled>Reset</button>
+      </div>
+      <div class="profile-editor-count" id="bioCount">0/1200</div>
+    </div>
+  </div>
+
+  <div class="btn-row" id="btnRow">
+    <a href="#" class="btn btn-secondary">Dashboard</a>
+    <button class="btn btn-danger" id="logoutBtn">Log Out</button>
+  </div>
+</main>
+
+<script>
+  const user = {
+    id: 1042, nameId: 'ISH-2024-001', loginName: 'ishaan.niranjan',
+    fullName: 'Ishaan Niranjan', email: 'ishaan@scholarly.app',
+    accountType: 'admin', role_name: 'Administrator',
+    is_active: true, created_at: '2024-01-15T08:30:00Z',
+    bio: 'Co-founder of Scholarly. Building the future of school ERP.',
+    profile: { adminId: 'ADM-001' },
+  };
+  const isAdmin = true;
+  const permissions = ['read','write','delete','admin'];
+
+  const accountType = (user.accountType||'user').toLowerCase();
+  const fullName    = user.fullName||user.loginName||'—';
+  const profile     = user.profile||{};
+  const initials    = fullName.slice(0,2).toUpperCase();
+  const roleText    = isAdmin ? 'Administrator' : (user.role_name||accountType||'User');
+  const statusText  = user.is_active ? 'Active' : 'Inactive';
+  const statusClass = user.is_active ? 'status-active' : 'status-inactive';
+  const createdAt   = user.created_at
+    ? new Date(user.created_at).toLocaleDateString('en-US',{year:'numeric',month:'long',day:'numeric'}) : '—';
+
+  document.getElementById('greeting').textContent    = `Welcome back, ${fullName}!`;
+  document.getElementById('avatar').textContent      = initials;
+  document.getElementById('profileName').textContent = fullName;
+  const roleEl = document.getElementById('profileRole');
+  roleEl.textContent = roleText;
+  if (!isAdmin) roleEl.classList.add('user');
+
+  const rows = [
+    {label:'User ID',      value:`#${user.id}`},
+    {label:'Login Name',   value:user.loginName||'—'},
+    {label:'Email',        value:user.email||'—'},
+    {label:'Account Type', value:accountType},
+    {label:'Status',       value:statusText, cls:statusClass},
+    {label:'Member Since', value:createdAt},
+  ];
+  const det = document.getElementById('profileDetails');
+  rows.forEach(r=>{
+    const d=document.createElement('div'); d.className='detail-row';
+    d.innerHTML=`<span class="detail-label">${r.label}</span><span class="detail-value ${r.cls||''}">${r.value}</span>`;
+    det.appendChild(d);
+  });
+
+  if (isAdmin) {
+    const row = document.getElementById('btnRow');
+    const logout = document.getElementById('logoutBtn');
+    ['Admin','API Docs'].forEach(label=>{
+      const a=document.createElement('a'); a.href='#'; a.className='btn btn-primary'; a.textContent=label;
+      row.insertBefore(a,logout);
+    });
+  }
+
+  /* Bio */
+  const bioEl=document.getElementById('profile-bio');
+  const saveBioBtn=document.getElementById('saveBioBtn');
+  const resetBioBtn=document.getElementById('resetBioBtn');
+  const countEl=document.getElementById('bioCount');
+  const errorMsg=document.getElementById('errorMsg');
+  const successMsg=document.getElementById('successMsg');
+  let savedBio=user.bio||'';
+  bioEl.value=savedBio; sync();
+
+  bioEl.addEventListener('input',sync);
+  function sync(){
+    const changed=bioEl.value!==savedBio;
+    saveBioBtn.disabled=resetBioBtn.disabled=!changed;
+    countEl.textContent=`${bioEl.value.length}/1200`;
+  }
+  function showMsg(type,text){
+    errorMsg.classList.add('hidden'); successMsg.classList.add('hidden');
+    if(type==='error'){errorMsg.textContent=text;errorMsg.classList.remove('hidden');}
+    if(type==='success'){successMsg.textContent=text;successMsg.classList.remove('hidden');}
+  }
+  saveBioBtn.addEventListener('click',async()=>{
+    saveBioBtn.disabled=true; saveBioBtn.textContent='Saving...'; showMsg(null,'');
+    await new Promise(r=>setTimeout(r,900));
+    savedBio=bioEl.value; saveBioBtn.textContent='Save Bio'; sync();
+    showMsg('success','Bio updated successfully.');
+  });
+  resetBioBtn.addEventListener('click',()=>{ bioEl.value=savedBio; sync(); showMsg(null,''); });
+  document.getElementById('logoutBtn').addEventListener('click',()=>alert('Logged out.'));
+
+  /* Theme */
+  const html=document.documentElement;
+  const saved=localStorage.getItem('scholarly-theme');
+  if(saved) html.setAttribute('data-theme',saved);
+  updateLabel();
+  document.getElementById('themeToggle').addEventListener('click',()=>{
+    const next=html.getAttribute('data-theme')==='dark'?'light':'dark';
+    html.setAttribute('data-theme',next); localStorage.setItem('scholarly-theme',next); updateLabel();
+  });
+  function updateLabel(){ document.getElementById('themeLabel').textContent=html.getAttribute('data-theme')==='dark'?'Light':'Dark'; }
+</script>
+</body>
+</html>
