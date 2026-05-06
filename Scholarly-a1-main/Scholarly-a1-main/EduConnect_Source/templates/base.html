@@ -1539,6 +1539,60 @@
     </style>
 </head>
 <body>
+    {% if session.user_id %}
+    <!-- Initial Splash Screen -->
+    <div id="scholarly-splash" style="position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; background: var(--primary); z-index: 999999; display: flex; flex-direction: column; align-items: center; justify-content: center; color: white; transition: opacity 0.8s cubic-bezier(0.4, 0, 0.2, 1), visibility 0.8s; opacity: 1; visibility: visible;">
+        <div style="font-size: 5rem; margin-bottom: 1.5rem; animation: scholarlyFlip 1.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);">
+            <i class="fas fa-graduation-cap"></i>
+        </div>
+        <h1 style="font-family: 'Nunito', sans-serif; font-weight: 900; font-size: 4rem; margin: 0; animation: scholarlyFadeUp 1s ease-out 0.2s both; letter-spacing: -1px;">Scholarly</h1>
+        <p style="font-family: 'Nunito', sans-serif; font-weight: 600; font-size: 1.2rem; color: #a1b0c8; margin-top: 0.5rem; animation: scholarlyFadeUp 1s ease-out 0.7s both; letter-spacing: 2px; text-transform: uppercase;">Doing better everyday</p>
+    </div>
+
+    <style>
+        @keyframes scholarlyFlip {
+            0% { transform: perspective(400px) rotateY(0) scale(0.8); opacity: 0; }
+            50% { transform: perspective(400px) rotateY(180deg) scale(1.1); opacity: 1; }
+            100% { transform: perspective(400px) rotateY(360deg) scale(1); opacity: 1; }
+        }
+        @keyframes scholarlyFadeUp {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        body.splash-active {
+            overflow: hidden !important;
+        }
+    </style>
+
+    <script>
+        // Check session storage immediately to prevent flashing if already seen this session
+        if (!sessionStorage.getItem('scholarly_splash_shown')) {
+            document.body.classList.add('splash-active');
+            window.addEventListener('load', () => {
+                setTimeout(() => {
+                    const splash = document.getElementById('scholarly-splash');
+                    if (splash) {
+                        splash.style.opacity = '0';
+                        splash.style.visibility = 'hidden';
+                        document.body.classList.remove('splash-active');
+                        sessionStorage.setItem('scholarly_splash_shown', 'true');
+                        setTimeout(() => splash.remove(), 800);
+                    }
+                }, 2800); // Wait 2.8s total before fading out
+            });
+        } else {
+            // Immediately remove if already shown
+            const splash = document.getElementById('scholarly-splash');
+            if (splash) splash.remove();
+        }
+    </script>
+    {% else %}
+    <script>
+        // Clear the splash flag whenever the user is logged out (e.g. on the login page)
+        // so that it plays again the next time they log in!
+        sessionStorage.removeItem('scholarly_splash_shown');
+    </script>
+    {% endif %}
 
     <!-- Navigation -->
     {% if session.user_id %}
